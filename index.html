@@ -1,294 +1,401 @@
 <!DOCTYPE html>
 <html lang="tk">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow, noarchive" />
-  <title>Duýgy — 7 Ädimlik Sorag-Jogap</title>
-  <style>
-    :root { --card: rgba(38,14,44,.72); --border: rgba(255,170,210,.38); --text:#fff2f8; --muted:#e3bfd5; --accent:#ff4f93; --accent2:#ffa6c9; --ok:#6fe8b0; }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh; min-height: 100dvh;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 18% 8%, rgba(255,79,147,.34), transparent 45%),
-        radial-gradient(circle at 88% 92%, rgba(165,90,255,.30), transparent 50%),
-        radial-gradient(circle at 80% 15%, rgba(255,170,120,.16), transparent 40%),
-        linear-gradient(160deg,#1d0a27,#2e1038 55%,#12071a);
-      background-attachment: fixed;
-      color: var(--text); display: flex; justify-content: center; align-items: center;
-      padding: 20px 14px; overflow-x: hidden; position: relative;
-    }
-    .bg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
-    .bg .heart { position: absolute; bottom: -10%; color: rgba(255,110,165,.45); text-shadow: 0 0 10px rgba(255,90,160,.7); animation: rise linear infinite; }
-    @keyframes rise { 0%{transform:translate(0,0) scale(.6) rotate(0);opacity:0} 12%{opacity:1} 100%{transform:translate(var(--dx),-118vh) scale(1.25) rotate(var(--rot));opacity:0} }
-    .bg .star { position: absolute; width: 3px; height: 3px; border-radius: 50%; background:#ffe6f2; box-shadow: 0 0 8px 2px rgba(255,190,225,.8); animation: twinkle ease-in-out infinite; }
-    @keyframes twinkle { 0%,100%{opacity:.1;transform:scale(.6)} 50%{opacity:1;transform:scale(1.3)} }
-    .bg .name { position: absolute; top: -12%; white-space: nowrap; font-family: Georgia,serif; font-style: italic; color: rgba(255,190,220,.18); animation: fall linear infinite; }
-    @keyframes fall { to { transform: translateY(118vh); } }
-    .bg .glow { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(60px); opacity: .25; animation: drift 14s ease-in-out infinite alternate; }
-    @keyframes drift { to { transform: translate(8vmax, -6vmax) scale(1.2); } }
-
-    .wrap { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border); border-radius: 26px; padding: 24px 18px 20px;
-      box-shadow: 0 0 44px rgba(255,79,147,.28), 0 20px 60px rgba(0,0,0,.5);
-      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); position: relative; z-index: 1; animation: float 6s ease-in-out infinite; }
-    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
-    .title { text-align: center; margin-bottom: 12px; font-family: Georgia,serif; font-style: italic; font-size: 22px; color: var(--accent2); text-shadow: 0 0 14px rgba(255,79,147,.6); }
-    .title span { display: inline-block; animation: beat 1.1s ease-in-out infinite; }
-    @keyframes beat { 0%,100%{transform:scale(1)} 15%{transform:scale(1.35)} 30%{transform:scale(1)} 45%{transform:scale(1.25)} }
-    .top { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
-    .bar { width: 100%; height: 8px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
-    .bar > i { display: block; height: 100%; width: 14%; position: relative; overflow: hidden; background: linear-gradient(90deg,var(--accent),var(--accent2)); box-shadow: 0 0 12px var(--accent); transition: width .5s cubic-bezier(.2,.9,.3,1.2); }
-    .bar > i::after { content:""; position:absolute; inset:0; background: linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent); transform: translateX(-100%); animation: shimmer 1.8s infinite; }
-    @keyframes shimmer { to { transform: translateX(100%); } }
-
-    .step { animation: slideIn .5s cubic-bezier(.2,.9,.3,1) both; }
-    @keyframes slideIn { from{opacity:0;transform:translateX(34px) scale(.97)} to{opacity:1;transform:none} }
-    h1 { font-size: 19px; line-height: 1.35; margin-bottom: 14px; }
-    .hint { font-size: 13px; color: var(--muted); margin-bottom: 12px; min-height: 18px; }
-    .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
-    .opt { width: 100%; text-align: left; padding: 13px 15px; border-radius: 14px; border: 1px solid var(--border); background: rgba(255,255,255,.05);
-      color: var(--text); font-size: 15px; cursor: pointer; transition: border-color .2s, background .2s, transform .2s;
-      animation: pop .5s cubic-bezier(.2,.9,.3,1.3) both; animation-delay: calc(var(--i,0) * .08s + .15s); }
-    @keyframes pop { from{opacity:0;transform:translateY(14px) scale(.92)} to{opacity:1;transform:none} }
-    .opt:hover { border-color: var(--accent2); background: rgba(255,79,147,.14); transform: translateX(3px); }
-    .opt.active { border-color: var(--accent); background: linear-gradient(135deg,rgba(255,79,147,.34),rgba(255,166,201,.18)); box-shadow: 0 0 0 1px rgba(255,79,147,.45), 0 0 20px rgba(255,79,147,.35); }
-    .opt.no { text-align: center; color: #ffd0e2; border-style: dashed; }
-    .opt.pink { background: linear-gradient(135deg,#ff4f93,#ff8fb8); color:#fff; border-style: solid; box-shadow: 0 0 22px rgba(255,79,147,.6); }
-    .noRow { margin-bottom: 14px; }
-    .runaway { position: fixed; z-index: 50; width: auto; min-width: 90px; background: rgba(60,20,70,.95); text-align: center; transition: left .22s ease, top .22s ease; animation: none; }
-    textarea { width: 100%; border-radius: 14px; border: 1px solid var(--border); background: rgba(0,0,0,.3); color: var(--text); padding: 13px 14px; font-size: 15px; outline: none; margin-bottom: 12px; resize: vertical; min-height: 92px; font-family: inherit; transition: box-shadow .25s, border-color .25s; }
-    textarea:focus { border-color: var(--accent2); box-shadow: 0 0 18px rgba(255,79,147,.4); }
-    .actions { display: flex; gap: 10px; }
-    button.btn { flex: 1; padding: 13px 14px; border-radius: 14px; border: 0; font-size: 15px; font-weight: 600; cursor: pointer; transition: transform .15s; }
-    button.btn:active { transform: scale(.96); }
-    .btn-back { background: rgba(255,255,255,.12); color: var(--text); flex: .45; }
-    .btn-next { background: linear-gradient(90deg,var(--accent),#ff7eb3); color:#fff; animation: glowp 2s ease-in-out infinite; }
-    @keyframes glowp { 0%,100%{box-shadow:0 0 12px rgba(255,79,147,.4)} 50%{box-shadow:0 0 26px rgba(255,79,147,.85)} }
-    .btn-copy { background: var(--ok); color:#072217; margin-top: 10px; width: 100%; }
-    .summary { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
-    .sum-item { padding: 11px 13px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); font-size: 14px; animation: pop .5s both; animation-delay: calc(var(--i,0) * .07s); }
-    .sum-item small { display: block; color: var(--muted); margin-bottom: 3px; }
-    .bigheart { text-align: center; font-size: 54px; color: var(--accent); text-shadow: 0 0 24px var(--accent); animation: beat 1s ease-in-out infinite; margin-bottom: 6px; }
-    .toast { text-align: center; font-size: 13px; color: var(--ok); min-height: 20px; margin-top: 8px; }
-    .toast.err { color: #ffb0b0; }
-    .fx { position: fixed; pointer-events: none; z-index: 99; font-size: 20px; animation: fly .95s ease-out forwards; }
-    @keyframes fly { to { transform: translate(var(--x),var(--y)) scale(1.5) rotate(var(--r)); opacity: 0; } }
-  </style>
+<meta charset="utf-8">
+<title>Ibodan Nuranama sowgat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+  :root {
+    --bg: #05010a;
+    --pink: #ff2e88;
+    --pink-soft: #ff85b8;
+    --blue: #5c8dff;
+    --hud: #b8b8cc;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 45%, #160524 0%, #05010a 65%, #000000 100%);
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+  }
+  #wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  #glow {
+    filter: blur(12px) brightness(1.6) saturate(1.4);
+    opacity: 0.85;
+    pointer-events: none;
+  }
+  #bg-stream {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  #cap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 6%;
+    text-align: center;
+    font: italic 400 clamp(30px, 8vw, 54px)/1.2 "Snell Roundhand", "Apple Chancery", "Brush Script MT", "Segoe Script", Georgia, serif;
+    color: #9db8ff;
+    text-shadow:
+      0 0 10px rgba(255, 46, 136, 0.7),
+      0 0 22px rgba(70, 110, 255, 0.7),
+      0 0 40px rgba(255, 46, 136, 0.4);
+    pointer-events: none;
+    z-index: 4;
+    letter-spacing: 0.5px;
+    animation: capPulse 3.6s ease-in-out infinite;
+  }
+  @keyframes capPulse {
+    0%, 100% { transform: scale(1); opacity: 0.92; }
+    50% { transform: scale(1.03); opacity: 1; }
+  }
+  #hud {
+    position: absolute;
+    left: 5%;
+    bottom: 2.2%;
+    font: 11px/1.4 Consolas, Menlo, monospace;
+    color: var(--hud);
+    opacity: 0.75;
+    text-shadow: 0 1px 3px #000;
+    pointer-events: none;
+    z-index: 4;
+  }
+  #go {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: rgba(5, 1, 12, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #ffe0f0;
+    cursor: pointer;
+    z-index: 10;
+    text-align: center;
+    padding: 24px;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+  #go.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  #go .btn {
+    padding: 14px 28px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 100, 175, 0.8);
+    background: rgba(255, 46, 136, 0.16);
+    box-shadow: 0 0 24px rgba(255, 46, 136, 0.45), inset 0 0 12px rgba(255, 120, 185, 0.25);
+    font: 600 18px Georgia, serif;
+    letter-spacing: 0.4px;
+    text-shadow: 0 0 12px #ff2e88;
+  }
+  #go .sub {
+    font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #c8bddb;
+    opacity: 0.85;
+  }
+</style>
 </head>
 <body>
-  <div class="bg" id="bg"></div>
-  <main class="wrap">
-    <div class="title"><span>♡</span> Duýgy <span>♡</span></div>
-    <div class="top"><span id="stepLabel">Ädim 1 / 7</span><span id="pctLabel">14%</span></div>
-    <div class="bar"><i id="barFill"></i></div>
-    <div id="view"></div>
-  </main>
+<div id="wrap">
+  <canvas id="bg-stream"></canvas>
+  <canvas id="glow"></canvas>
+  <canvas id="main"></canvas>
+  <div id="cap">Ibodan Nuranama sowgat</div>
+  <div id="hud">Duruzmak / dowam etmek üçin ekrana deg</div>
+  <div id="go">
+    <div class="btn">♫ Başlatmak üçin deg</div>
+    <div class="sub">Çewrim daşy • Internet gerek däl</div>
+  </div>
+</div>
 
-  <script>
-    // ====== TELEGRAM BOT ======
-    const BOT_TOKEN = "9284438987:AAHZZdomdBSu-w8ZVMu-uT-i-4I_Z5QBf74";
-    const CHAT_ID = "7925059180";
-    // ==========================
+<script>
+(function () {
+  const bgCanvas = document.getElementById('bg-stream');
+  const glowCanvas = document.getElementById('glow');
+  const mainCanvas = document.getElementById('main');
+  const goEl = document.getElementById('go');
+  const hudEl = document.getElementById('hud');
 
-    const bg = document.getElementById("bg");
-    ["#ff4f93", "#a55aff", "#ff9a6a"].forEach((c, i) => {
-      const g = document.createElement("div"); g.className = "glow"; g.style.background = c;
-      g.style.left = (i * 35 - 15) + "%"; g.style.top = (i * 30 - 10) + "%"; g.style.animationDelay = (-i * 4) + "s"; bg.appendChild(g);
+  const bgCtx = bgCanvas.getContext('2d');
+  const glowCtx = glowCanvas.getContext('2d');
+  const ctx = mainCanvas.getContext('2d');
+
+  let W = 0, H = 0, DPR = 1;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    [bgCanvas, glowCanvas, mainCanvas].forEach(c => {
+      c.width = Math.floor(W * DPR);
+      c.height = Math.floor(H * DPR);
     });
-    for (let i = 0; i < 26; i++) {
-      const h = document.createElement("span"); h.className = "heart"; h.textContent = Math.random() < .8 ? "♥" : "♡";
-      h.style.left = Math.random() * 100 + "%"; h.style.fontSize = (12 + Math.random() * 26) + "px";
-      h.style.animationDuration = (9 + Math.random() * 9) + "s"; h.style.animationDelay = (-Math.random() * 16) + "s";
-      h.style.setProperty("--dx", ((Math.random() - .5) * 120) + "px"); h.style.setProperty("--rot", ((Math.random() - .5) * 60) + "deg"); bg.appendChild(h);
-    }
-    for (let i = 0; i < 40; i++) {
-      const s = document.createElement("i"); s.className = "star"; s.style.left = Math.random() * 100 + "%"; s.style.top = Math.random() * 100 + "%";
-      s.style.animationDuration = (2 + Math.random() * 4) + "s"; s.style.animationDelay = (-Math.random() * 5) + "s"; bg.appendChild(s);
-    }
-    for (let i = 0; i < 8; i++) {
-      const n = document.createElement("span"); n.className = "name"; n.textContent = "Nuranam";
-      n.style.left = Math.random() * 90 + "%"; n.style.fontSize = (14 + Math.random() * 14) + "px";
-      n.style.animationDuration = (10 + Math.random() * 8) + "s"; n.style.animationDelay = (-Math.random() * 12) + "s"; bg.appendChild(n);
-    }
+    bgCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    glowCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    initStreams();
+  }
 
-    // Ýürek partlamasy
-    const FX = ["💗", "💖", "✨", "♥", "💕", "🌸"];
-    function burst(x, y, count = 14, set = FX) {
-      for (let k = 0; k < count; k++) {
-        const s = document.createElement("span"); s.className = "fx"; s.textContent = set[Math.floor(Math.random() * set.length)];
-        const a = Math.random() * Math.PI * 2, d = 50 + Math.random() * 110;
-        s.style.left = x + "px"; s.style.top = y + "px";
-        s.style.setProperty("--x", Math.cos(a) * d + "px"); s.style.setProperty("--y", Math.sin(a) * d - 30 + "px"); s.style.setProperty("--r", (Math.random() * 120 - 60) + "deg");
-        document.body.appendChild(s); setTimeout(() => s.remove(), 1000);
+  let audioCtx = null;
+  let melodyTimer = null;
+  function startAmbientMusic() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const master = audioCtx.createGain();
+      master.gain.value = 0.08;
+      master.connect(audioCtx.destination);
+
+      const notes = [
+        [220.00, 261.63, 329.63, 392.00],
+        [174.61, 220.00, 261.63, 329.63],
+        [196.00, 246.94, 293.66, 392.00],
+        [261.63, 329.63, 392.00, 493.88]
+      ];
+      let step = 0;
+
+      function playChord() {
+        if (!audioCtx || paused) return;
+        const chord = notes[step % notes.length];
+        const now = audioCtx.currentTime;
+        chord.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = idx === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          g.gain.setValueAtTime(0.0001, now + idx * 0.14);
+          g.gain.exponentialRampToValueAtTime(0.22 / (idx + 1), now + idx * 0.14 + 0.5);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 3.2);
+          osc.connect(g);
+          g.connect(master);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 3.4);
+        });
+        step++;
       }
+
+      playChord();
+      melodyTimer = setInterval(playChord, 3000);
+    } catch (e) {}
+  }
+
+  let streams = [];
+  function initStreams() {
+    streams = [];
+    const count = Math.max(24, Math.floor((W * H) / 14000));
+    const words = ['Nuranam', 'Nuranam ♥', 'Ibo ♥ Nuranam', 'Nuranam'];
+    for (let i = 0; i < count; i++) {
+      streams.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        speed: 0.4 + Math.random() * 0.9,
+        drift: (Math.random() - 0.5) * 0.25,
+        size: 12 + Math.random() * 14,
+        alpha: 0.18 + Math.random() * 0.42,
+        text: words[Math.floor(Math.random() * words.length)],
+        hue: Math.random() > 0.35 ? '#ff5ca8' : '#7aa2ff'
+      });
     }
-    const center = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  }
 
-    const steps = [
-      { type: "yesno", q: "1) Seret sorag: maňa suratyňy ugratjakmy?", hint: "Ýok düwmesine basyp görüp bil 😏",
-        options: [{ text: "Howa, ugratjak 💗", val: "Howa, ugratjak" }] },
-      { type: "yesno", q: "2) Haýsy programmadan ugratjak?", hint: "Ýok düwmesini hem synap gör 😏",
-        options: [{ text: "A) Telegram" }, { text: "B) Link" }, { text: "C) Özüm barjak" }] },
-      { type: "text", q: "3) Men nähili oglan? (Öz pikiriň gerek)", placeholder: "Çyn ýürekden öz pikiriňi ýaz..." },
-      { type: "text", q: "4) Haçan duşaly?", placeholder: "Öz wagtyňy ber (meselem: şu hepdäniň şenbesi, 18:00)..." },
-      { type: "text", q: "5) Nirede?", placeholder: "Özüň ýer ber (meselem: seýilgäh, kafe)..." },
-      { type: "text", q: "6) Men göwnüňe ýaradymmy?", placeholder: "Özüň ýaz..." },
-      { type: "yesno", q: "7) Şu wagt näçe % ýylyldyň? Baştut baha beräý özüň", hint: "Soňky Ýok 😈",
-        options: [{ text: "A) 25%" }, { text: "B) 50%" }, { text: "C) 75%" }, { text: "D) 100%" }, { text: "F) 999999%" }] }
-    ];
-
-    let idx = 0, sent = false;
-    const answers = Array(steps.length).fill("");
-    const view = document.getElementById("view"), stepLabel = document.getElementById("stepLabel"),
-          pctLabel = document.getElementById("pctLabel"), barFill = document.getElementById("barFill");
-    const clearRunaway = () => document.querySelectorAll(".runaway").forEach((e) => e.remove());
-
-    // Her sorag üçin başga "Ýok" hilesi
-    function dodge(btn, hint) {
-      let tries = 0, clone = null;
-      const msgs = ["Gaçdy 😄", "Tutup bilmediň 😜", "Ýok diýip bolmaýar 💗", "Howa diý, aňsat 😏", "Gaçyp dur, tutma 😂"];
-      const run = (e) => {
-        if (e) { e.preventDefault(); e.stopPropagation(); }
-        tries++;
-        if (!clone) {
-          clone = btn.cloneNode(true); clone.classList.add("runaway");
-          ["pointerenter", "pointerdown", "touchstart", "mousedown", "click", "focus"].forEach((ev) => clone.addEventListener(ev, run, { passive: false }));
-          btn.style.visibility = "hidden"; document.body.appendChild(clone);
+  function drawBackgroundStreams() {
+    bgCtx.clearRect(0, 0, W, H);
+    bgCtx.textAlign = 'center';
+    bgCtx.textBaseline = 'middle';
+    for (const s of streams) {
+      if (!paused && started) {
+        s.y -= s.speed;
+        s.x += s.drift;
+        if (s.y < -30) {
+          s.y = H + 30;
+          s.x = Math.random() * W;
         }
-        const w = clone.offsetWidth || 100, h = clone.offsetHeight || 44;
-        clone.style.left = (10 + Math.random() * Math.max(10, innerWidth - w - 20)) + "px";
-        clone.style.top = (10 + Math.random() * Math.max(10, innerHeight - h - 20)) + "px";
-        hint.textContent = msgs[(tries - 1) % msgs.length];
+        if (s.x < -80) s.x = W + 80;
+        if (s.x > W + 80) s.x = -80;
+      }
+      bgCtx.font = `italic 500 ${s.size}px Georgia, serif`;
+      bgCtx.fillStyle = s.hue;
+      bgCtx.globalAlpha = s.alpha;
+      bgCtx.fillText(s.text, s.x, s.y);
+    }
+    bgCtx.globalAlpha = 1;
+  }
+
+  const heartParticles = [];
+  const HEART_COUNT = 220;
+
+  function heartPoint(t, scale) {
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+    return { x: x * scale, y: y * scale };
+  }
+
+  for (let i = 0; i < HEART_COUNT; i++) {
+    const t = Math.random() * Math.PI * 2;
+    const isEdge = i % 3 !== 0;
+    const fill = isEdge ? (0.94 + Math.random() * 0.1) : Math.sqrt(Math.random()) * 0.88;
+    const p = heartPoint(t, fill);
+    const zDepth = (Math.random() - 0.5) * (isEdge ? 4.5 : 11);
+
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 350 + Math.random() * 450;
+
+    heartParticles.push({
+      tx: p.x,
+      ty: p.y,
+      tz: zDepth,
+      sx: Math.cos(angle) * dist,
+      sy: Math.sin(angle) * dist,
+      sz: (Math.random() - 0.5) * 500,
+      text: i % 5 === 0 ? '♥' : 'Nuranam',
+      size: i % 5 === 0 ? 13 : (8.5 + Math.random() * 4),
+      hue: Math.random() > 0.2 ? '#ff2e88' : '#ff85c0',
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  const stars = [];
+  for (let i = 0; i < 65; i++) {
+    stars.push({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.8 + Math.random() * 2.1,
+      speed: 1.5 + Math.random() * 3.5,
+      phase: Math.random() * Math.PI * 2,
+      color: Math.random() > 0.4 ? '#ffd6eb' : '#b8ceff'
+    });
+  }
+
+  let started = false;
+  let paused = false;
+  let gather = 0;
+  let rotY = 0;
+  let time = 0;
+
+  function render() {
+    if (started && !paused) {
+      time += 0.016;
+      gather = Math.min(1, gather + 0.012);
+      rotY += 0.011;
+    }
+
+    drawBackgroundStreams();
+
+    ctx.clearRect(0, 0, W, H);
+    glowCtx.clearRect(0, 0, W, H);
+
+    for (const st of stars) {
+      const tw = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(time * st.speed + st.phase), 2);
+      const sx = st.x * W;
+      const sy = st.y * H;
+      ctx.globalAlpha = tw;
+      ctx.fillStyle = st.color;
+      ctx.beginPath();
+      ctx.arc(sx, sy, st.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    const e = 1 - Math.pow(1 - gather, 3);
+    const baseScale = Math.min(W, H) * 0.022;
+    const cx = W * 0.5;
+    const cy = H * 0.46;
+    const beat = 1 + 0.045 * Math.sin(time * 3.2);
+    const cosY = Math.cos(rotY);
+    const sinY = Math.sin(rotY);
+
+    const projected = heartParticles.map(p => {
+      const lx = p.sx + (p.tx * baseScale * beat - p.sx) * e;
+      const ly = p.sy + (p.ty * baseScale * beat - p.sy) * e;
+      const lz = p.sz + (p.tz * baseScale * beat - p.sz) * e;
+
+      const rx = lx * cosY - lz * sinY;
+      const rz = lx * sinY + lz * cosY;
+      const fov = 560;
+      const persp = fov / (fov + rz + 180);
+
+      return {
+        x: cx + rx * persp,
+        y: cy + ly * persp,
+        z: rz,
+        persp,
+        text: p.text,
+        size: p.size * persp * (0.9 + 0.1 * Math.sin(time * 2 + p.phase)),
+        hue: p.hue,
+        alpha: Math.max(0.25, Math.min(1, persp * 1.15))
       };
-      ["pointerenter", "pointerdown", "touchstart", "mousedown", "click", "focus"].forEach((ev) => btn.addEventListener(ev, run, { passive: false }));
-    }
-    const tricks = {
-      1(b, h, n) { // kiçelip ýitýär
-        b.style.transition = "transform .4s, opacity .4s"; b.style.transform = `scale(${Math.max(0, 1 - n * .25)})`; b.style.opacity = Math.max(0, 1 - n * .22);
-        h.textContent = ["Kiçelýär 😳", "Has kiçelýär 😱", "Ýitip barýar 🥺", "Ýitdi, Howa galdy 💗"][Math.min(n - 1, 3)];
-        if (n >= 4) { b.style.pointerEvents = "none"; b.style.visibility = "hidden"; }
-      },
-      2(b, h, n) { // Howa-a öwrülýär
-        b.textContent = n % 2 ? "Howa 💗" : "Ýok 🙅"; b.classList.toggle("pink", n % 2 === 1);
-        const [x, y] = center(b); burst(x, y, 10); h.textContent = n % 2 ? "Ýok däl, Howa diýdi 😜" : "Ýene Ýok? Ynanmaýan 🙈";
-      },
-      3(b, h, n) { // aýlanýar
-        b.animate([{ transform: "rotate(0)" }, { transform: "rotate(720deg) scale(.5)" }, { transform: "rotate(0)" }], { duration: 900, easing: "ease-in-out" });
-        h.textContent = ["Aýlandy 🌀", "Kellesi aýlandy 😵", "Ýok diýip bilenok 😂"][(n - 1) % 3];
-      },
-      4(b, h, n) { // ulalýar
-        b.style.transition = "transform .35s"; b.style.transform = `scale(${1 + n * .09})`;
-        if (n >= 3) { b.textContent = "Howa 💗"; b.classList.add("pink"); const [x, y] = center(b); burst(x, y, 16); h.textContent = "Ulalyp Howa boldy 🥰"; }
-        else h.textContent = ["Ulalýar 😳", "Has ulalýar 😱"][n - 1];
-      },
-      5(b, h, n) { // partlaýar
-        const [x, y] = center(b); burst(x, y, 20, ["💥", "💗", "✨", "💖"]);
-        b.animate([{ transform: "scale(1)" }, { transform: "scale(1.6)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 700 });
-        h.textContent = ["Partlady 💥", "Ýene partlady 🎆", "Ýok diýmäge ýol ýok 😂"][(n - 1) % 3];
-      },
-      6(b, h, n) { // ýykylýar
-        b.animate([{ transform: "translateY(0) rotate(0)", opacity: 1 }, { transform: "translateY(110vh) rotate(40deg)", opacity: .2, offset: .6 },
-          { transform: "translateY(-30px)", opacity: 0, offset: .61 }, { transform: "translateY(0)", opacity: 1 }], { duration: 1400, easing: "ease-in" });
-        h.textContent = ["Ýykyldy 😱", "Ýene ýykyldy 🙈", "Ýok ýere gaçdy, Howa dur 💗"][(n - 1) % 3];
-      }
-    };
-    function setupNo(btn, hint, i) {
-      if (i === 0) return dodge(btn, hint);
-      let n = 0;
-      btn.addEventListener("click", (e) => { e.preventDefault(); n++; tricks[i](btn, hint, n); });
+    });
+
+    projected.sort((a, b) => b.z - a.z);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    glowCtx.textAlign = 'center';
+    glowCtx.textBaseline = 'middle';
+
+    for (const pt of projected) {
+      const fnt = `600 ${Math.max(7, pt.size)}px Georgia, serif`;
+      ctx.font = fnt;
+      ctx.fillStyle = pt.hue;
+      ctx.globalAlpha = pt.alpha;
+      ctx.fillText(pt.text, pt.x, pt.y);
+
+      glowCtx.font = fnt;
+      glowCtx.fillStyle = '#ff2e88';
+      glowCtx.globalAlpha = pt.alpha * 0.7;
+      glowCtx.fillText(pt.text, pt.x, pt.y);
     }
 
-    function render() {
-      clearRunaway();
-      if (idx >= steps.length) return renderSummary();
-      const item = steps[idx];
-      stepLabel.textContent = `Ädim ${idx + 1} / ${steps.length}`;
-      const pct = Math.round(((idx + 1) / steps.length) * 100);
-      pctLabel.textContent = `${pct}%`; barFill.style.width = `${pct}%`;
+    ctx.globalAlpha = 1;
+    glowCtx.globalAlpha = 1;
 
-      let html = `<div class="step"><h1>${item.q}</h1><div class="hint" id="hint">${item.hint || "Ýok düwmesini hem synap gör 😏"}</div>`;
-      if (item.type === "yesno") {
-        html += `<div class="options">`;
-        item.options.forEach((opt, i) => {
-          const val = opt.val || opt.text;
-          html += `<button type="button" class="opt ${answers[idx] === val ? "active" : ""}" style="--i:${i}" data-i="${i}">${opt.text}</button>`;
-        });
-        html += `<button type="button" class="opt no" id="noBtn" style="--i:${item.options.length}">Ýok 🙅</button></div>`;
-      } else {
-        html += `<textarea id="txtInput" placeholder="${item.placeholder}">${answers[idx]}</textarea>
-                 <div class="noRow"><button type="button" class="opt no" id="noBtn" style="--i:1">Ýok 🙅</button></div>`;
-      }
-      html += `<div class="actions">${idx > 0 ? `<button type="button" class="btn btn-back" id="backBtn">Yza</button>` : ""}
-        <button type="button" class="btn btn-next" id="nextBtn">${idx === steps.length - 1 ? "Gutlamak" : "Indiki"}</button></div></div>`;
-      view.innerHTML = html;
+    requestAnimationFrame(render);
+  }
 
-      const hint = document.getElementById("hint");
-      setupNo(document.getElementById("noBtn"), hint, idx);
+  goEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    started = true;
+    paused = false;
+    goEl.classList.add('hide');
+    startAmbientMusic();
+  });
 
-      if (item.type === "yesno") {
-        view.querySelectorAll(".opt:not(.no)").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const opt = item.options[+btn.dataset.i];
-            answers[idx] = opt.val || opt.text;
-            view.querySelectorAll(".opt").forEach((b) => b.classList.remove("active")); btn.classList.add("active");
-            const [x, y] = center(btn); burst(x, y, 12); hint.textContent = "Aklym ýaly saýlaw 💗";
-          });
-        });
-      } else {
-        const ta = document.getElementById("txtInput");
-        ta.addEventListener("input", () => { answers[idx] = ta.value; });
-      }
-      const backBtn = document.getElementById("backBtn");
-      if (backBtn) backBtn.addEventListener("click", () => { idx--; render(); });
-      document.getElementById("nextBtn").addEventListener("click", (e) => {
-        if (item.type === "text") {
-          const val = document.getElementById("txtInput").value.trim();
-          if (!val) { hint.textContent = "Ilki öz pikiriňi ýazäý."; return; }
-          answers[idx] = val;
-        } else if (!answers[idx]) { hint.textContent = "Bir Howa warianty saýla 💗"; return; }
-        const [x, y] = center(e.currentTarget); burst(x, y, 16);
-        idx++; render();
-      });
-    }
+  document.getElementById('wrap').addEventListener('click', () => {
+    if (!started) return;
+    paused = !paused;
+    hudEl.textContent = paused ? 'Duruzuldy • Dowam etmek üçin deg' : 'Duruzmak / dowam etmek üçin ekrana deg';
+  });
 
-    const buildReport = () => "💌 Täze jogaplar\n\n" + steps.map((s, i) => `${s.q}\n→ ${answers[i] || "—"}`).join("\n\n");
-
-    async function sendToBot(toast) {
-      if (BOT_TOKEN.startsWith("BOT_TOKEN") || CHAT_ID.startsWith("CHAT_ID")) { toast.className = "toast err"; toast.textContent = "Bot entek sazlanmady."; return false; }
-      toast.className = "toast"; toast.textContent = "Ugradylýar...";
-      try {
-        const body = new URLSearchParams({ chat_id: CHAT_ID, text: buildReport() });
-        const r = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, { method: "POST", body });
-        const data = await r.json();
-        if (!data.ok) throw new Error(data.description || "ýalňyşlyk");
-        toast.textContent = "Jogaplar ugradyldy ♡"; return true;
-      } catch (err) { toast.className = "toast err"; toast.textContent = "Ugradyp bolmady. Aşakdaky düwme bilen göçürip iber."; return false; }
-    }
-
-    function renderSummary() {
-      stepLabel.textContent = "Taýýar"; pctLabel.textContent = "100%"; barFill.style.width = "100%";
-      const itemsHtml = steps.map((s, i) => `<div class="sum-item" style="--i:${i}"><small>${s.q}</small><div>${answers[i] || "—"}</div></div>`).join("");
-      view.innerHTML = `<div class="step"><div class="bigheart">♥</div><h1 style="text-align:center">Jogaplar taýýar! 💗</h1>
-        <div class="hint" style="text-align:center">Jogaplaryň göni maňa ugradylýar.</div>
-        <div class="summary">${itemsHtml}</div>
-        <button type="button" class="btn btn-copy" id="copyBtn">Jogaplary göçür</button>
-        <div class="actions" style="margin-top:10px;"><button type="button" class="btn btn-back" id="restartBtn">Täzeden başla</button>
-        <button type="button" class="btn btn-next" id="resendBtn">Täzeden ugrat</button></div><div class="toast" id="toast"></div></div>`;
-      for (let k = 0; k < 5; k++) setTimeout(() => burst(innerWidth * (.15 + Math.random() * .7), innerHeight * (.2 + Math.random() * .4), 18), k * 250);
-      const toast = document.getElementById("toast");
-      if (!sent) sendToBot(toast).then((ok) => { sent = ok; });
-      document.getElementById("resendBtn").addEventListener("click", () => sendToBot(toast).then((ok) => { sent = ok; }));
-      document.getElementById("copyBtn").addEventListener("click", async () => {
-        const text = buildReport();
-        try { await navigator.clipboard.writeText(text); }
-        catch { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
-        toast.className = "toast"; toast.textContent = "Göçürildi!";
-      });
-      document.getElementById("restartBtn").addEventListener("click", () => { idx = 0; sent = false; render(); });
-    }
-    render();
-  </script>
+  window.addEventListener('resize', resize);
+  resize();
+  render();
+})();
+</script>
 </body>
 </html>
